@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinApp - Finanças, Comunidade & Loteria</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #1877f2; /* Azul estilo Facebook */
+            --primary-hover: #166fe5;
+            --success-color: #42b72a; 
+            --danger-color: #f02849;
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-color: #050505;
+            --text-secondary: #65676b;
+            --border-color: #e4e6eb;
+            --gold-color: #ffb300;
+            --admin-color: #e65100;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* TELA DE LOGIN / CADASTRO */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: var(--bg-color);
+            z-index: 1000;
+        }
+        .auth-card {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .auth-logo {
+            color: var(--primary-color);
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .auth-toggle-text {
+            margin-top: 15px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        .auth-toggle-text span {
+            color: var(--primary-color);
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .auth-toggle-text span:hover {
+            text-decoration: underline;
+        }
+
+        /* INTERFACE DO APLICATIVO */
+        .app-wrapper {
+            display: none; 
+            flex-direction: column;
+            height: 100vh;
+            width: 100%;
+        }
+
+        /* Barra Superior */
+        header {
+            background-color: var(--card-bg);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            z-index: 10;
+        }
+
+        .logo {
+            color: var(--primary-color);
+            font-size: 24px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .admin-toggle {
+            background-color: #fff;
+            border: 2px solid var(--admin-color);
+            color: var(--admin-color);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+            display: none; 
+        }
+        .admin-toggle.active {
+            background-color: var(--admin-color);
+            color: white;
+        }
+
+        .btn-logout {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .btn-logout:hover {
+            background-color: #f5f6f7;
+            color: var(--danger-color);
+        }
+
+        .user-badge {
+            background: linear-gradient(135deg, #ff9800, #ff5722);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+        }
+
+        /* Estrutura Principal */
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Menu de Navegação Lateral */
+        nav {
+            width: 260px;
+            background-color: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 15px 10px;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            border: none;
+            background: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+        }
+
+        .nav-btn.active {
+            background-color: #e7f3ff;
+            color: var(--primary-color);
+        }
+
+        /* Área de Conteúdo */
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .tab-content {
+            display: none;
+            width: 100%;
+            max-width: 700px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards Estilizados */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-bottom: 18px;
+            color: #1c1e21;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Mensagem Diária */
+        .daily-tip {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            border-left: 5px solid var(--primary-color);
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .daily-tip h4 {
+            color: var(--primary-color);
+            margin-bottom: 6px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .daily-tip p {
+            font-size: 15px;
+            line-height: 1.5;
+            color: #1c1e21;
+        }
+
+        /* CARD DE MOTIVAÇÃO EM DESTAQUE */
+        .motivation-card {
+            background: linear-gradient(135deg, #1b5e20, #2e7d32);
+            border-left: 8px solid #a5d6a7;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 6px 16px rgba(27, 94, 32, 0.3);
+            color: #ffffff;
+            text-align: center;
+        }
+        .motivation-card h4 {
+            color: #ffffff;
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .motivation-card p {
+            font-size: 18px;
+            line-height: 1.6;
+            color: #e8f5e9;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        .motivation-card p strong {
+            color: #fff;
+            font-size: 20px;
+            background-color: rgba(255,255,255,0.15);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        .motivation-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 18px;
+            border-radius: 8px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .motivation-item {
+            text-align: center;
+        }
+        .motivation-item span {
+            font-size: 13px;
+            color: #43a047;
+            display: block;
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+        .motivation-item strong {
+            font-size: 20px;
+            color: #1b5e20;
+            font-weight: 800;
+        }
+        .motivation-footer-text {
+            font-size: 14px; 
+            margin-top: 15px; 
+            color: #c8e6c9; 
+            font-style: italic;
+            font-weight: 500;
+        }
+
+        /* ESTILIZAÇÃO DO CARD DE PRODUTOS PARCEIROS (VITRINE) */
+        .product-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .product-badge {
+            background-color: #f0f2f5;
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: bold;
+            padding: 6px 12px;
+            display: inline-block;
+            text-transform: uppercase;
+            border-bottom-right-radius: 6px;
+        }
+        .product-image-container {
+            width: 100%;
+            height: 220px;
+            background-color: #f7f8fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .product-image-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .product-body {
+            padding: 15px;
+        }
+        .product-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #050505;
+            margin-bottom: 8px;
+        }
+        .btn-shop-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background-color: #ff9800;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            text-align: center;
+            transition: background-color 0.2s;
+            margin-top: 10px;
+        }
+        .btn-shop-link:hover {
+            background-color: #e65100;
+        }
+
+        /* Formulários */
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 15px;
+            background-color: #f5f6f7;
+            outline: none;
+            transition: all 0.2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary-color);
+            background-color: #fff;
+            box-shadow: 0 0 0 2px #e7f3ff;
+        }
+        button.btn-submit {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button.btn-submit:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* Pagamentos */
+        .payment-banner {
+            background: linear-gradient(135deg, #673ab7, #512da8);
+            color: white;
+            padding: 22px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(103,58,183,0.25);
+        }
+        .payment-banner h3 {
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+        .payment-banner p {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        .btn-pay {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #42b72a;
+            color: white;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: transform 0.2s, background-color 0.2s;
+            margin-bottom: 15px;
+        }
+        .btn-pay:hover {
+            transform: scale(1.04);
+            background-color: #36a420;
+        }
+        .proof-upload-box {
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 12px;
+            border-radius: 6px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .proof-upload-box input {
+            background-color: #fff;
+            color: #000;
+            padding: 8px;
+        }
+        .btn-proof {
+            background-color: var(--gold-color);
+            color: #000;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .admin-proof-item {
+            background-color: #fff;
+            border: 1px solid #ffcc80;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #000;
+            text-align: left;
+        }
+        .btn-approve {
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Feed */
+        .feed-creator textarea {
+            resize: none;
+        }
+        .post {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            padding: 18px;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .post-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background-color: #1877f2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+        .post-info h4 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #050505;
+        }
+        .post-info span {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        .post-content {
+            font-size: 15px;
+            line-height: 1.5;
+            color: #050505;
+            white-space: pre-wrap;
+            margin-bottom: 12px;
+        }
+        .post-actions {
+            border-top: 1px solid var(--border-color);
+            padding-top: 10px;
+            display: flex;
+            align-items: center;
+        }
+        .btn-like {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.2s;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+        .btn-like:hover {
+            background-color: #f2f3f5;
+            color: var(--primary-color);
+        }
+        .btn-like.liked {
+            color: var(--primary-color);
+        }
+
+        /* Finanças */
+        .finance-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .summary-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 18px 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .summary-box h3 {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .summary-box p {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .summary-box.total p { color: var(--primary-color); }
+        .summary-box.entradas p { color: var(--success-color); }
+        .summary-box.saidas p { color: var(--danger-color); }
+
+        .transaction-list {
+            margin-top: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 15px;
+        }
+        .transaction-item.entrada { border-left: 4px solid var(--success-color); }
+        .transaction-item.saida { border-left: 4px solid var(--danger-color); }
+
+        /* Calculadora */
+        .calc-result {
+            margin-top: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 18px;
+            border: 1px solid var(--border-color);
+        }
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+        .result-row.highlight {
+            font-weight: bold;
+            font-size: 19px;
+            color: var(--success-color);
+            border-top: 1px solid #e4e6eb;
+            padding-top: 12px;
+            margin-top: 12px;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 5px;
+        }
+        .text-suffix {
+            font-size: 14px;
+            font-weight: normal;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        /* Loteria */
+        .lotto-inputs-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .lotto-input {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .admin-panel {
+            background-color: #fff3e0;
+            border: 2px dashed var(--admin-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .admin-panel .lotto-input {
+            border: 1px solid var(--admin-color);
+            background-color: #fff;
+        }
+        .balls-container {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        .ball {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background-color: #209869; 
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+            animation: popBall 0.3s ease;
+        }
+        .ball.matched {
+            background-color: var(--gold-color);
+            color: #000;
+            border: 2px solid #fff;
+            transform: scale(1.1);
+        }
+        @keyframes popBall {
+            from { transform: scale(0); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .lotto-results-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        /* Ranking */
+        .ranking-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .ranking-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        .ranking-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .rank-number {
+            font-weight: bold;
+            font-size: 16px;
+            width: 30px;
+            text-align: center;
+        }
+        .rank-number.first { color: #ffd700; font-size: 22px; }
+        .rank-number.second { color: #c0c0c0; font-size: 20px; }
+        .rank-number.third { color: #cd7f32; font-size: 18px; }
+        
+        .rank-name {
+            font-weight: 600;
+        }
+        .rank-points {
+            font-weight: bold;
+            color: var(--primary-color);
+            background-color: #fff;
+            padding: 5px 12px;
+            border-radius: 15px;
+            border: 1px solid var(--border-color);
+        }
+
+        @media(max-width: 768px) {
+            body { overflow: auto; }
+            .main-container { flex-direction: column; overflow: visible; }
+            nav {
+                width: 100%;
+                flex-direction: row;
+                overflow-x: auto;
+                padding: 10px;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                position: sticky;
+                top: 0;
+                z-index: 5;
+            }
+            .nav-btn { padding: 10px 14px; font-size: 14px; white-space: nowrap; gap: 6px; }
+            .content-area { overflow-y: visible; padding: 12px; }
+            .finance-summary { grid-template-columns: 1fr; gap: 10px; }
+            .lotto-inputs-grid { grid-template-columns: repeat(3, 1fr); }
+            .motivation-grid { grid-template-columns: 1fr; gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-container" id="authScreen">
+        <div class="auth-card" id="loginCard">
+            <div class="auth-logo"><i class="fa-solid fa-wallet"></i> FinApp</div>
+            <h3 style="margin-bottom: 20px; color: #1c1e21;">Acessar Conta</h3>
+            <div class="form-group">
+                <label>E-mail</label>
+                <input type="email" id="loginEmail" placeholder="seuemail@exemplo.com">
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" id="loginPassword" placeholder="Sua senha">
+            </div>
+            <button class="btn-submit" onclick="handleLogin()">Entrar</button>
+            <p class="auth-toggle-text">Não tem uma conta? <span onclick="toggleAuthForms(true)">Cadastre-se</span></p>
+        </div>
+
+        <div class="auth-card" id="registerCard" style="display: none;">
+            <div class="auth-logo"><i class="fa-solid fa-wallet"></i> FinApp</div>
+            <h3 style="margin-bottom: 20px; color: #1c1e21;">Criar Nova Conta</h3>
+            <div class="form-group">
+                <label>Nome Completo</label>
+                <input type="text" id="regName" placeholder="Ex: João da Silva">
+            </div>
+            <div class="form-group">
+                <label>E-mail</label>
+                <input type="email" id="regEmail" placeholder="seuemail@exemplo.com">
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" id="regPassword" placeholder="Crie uma senha estável">
+            </div>
+            <button class="btn-submit" style="background-color: var(--success-color);" onclick="handleRegister()">Registrar e Entrar</button>
+            <p class="auth-toggle-text">Já possui conta? <span onclick="toggleAuthForms(false)">Faça Login</span></p>
+        </div>
+    </div>
+
+    <div class="app-wrapper" id="appWrapper">
+        <header>
+            <div class="logo"><i class="fa-solid fa-wallet"></i> FinApp</div>
+            <div class="header-right">
+                <button id="adminBtn" class="admin-toggle" onclick="toggleAdminMode()">
+                    <i class="fa-solid fa-user-gear"></i> Modo: Usuário
+                </button>
+                <div class="user-badge">
+                    <i class="fa-solid fa-trophy"></i> <span id="myPointsDisplay">0</span> PTS
+                </div>
+                <button class="btn-logout" onclick="handleLogout()"><i class="fa-solid fa-sign-out-alt"></i> Sair</button>
+            </div>
+        </header>
+
+        <div class="main-container">
+            <nav>
+                <button class="nav-btn active" onclick="switchTab('feed')">
+                    <i class="fa-solid fa-home"></i> Feed Social
+                </button>
+                <button class="nav-btn" onclick="switchTab('financas')">
+                    <i class="fa-solid fa-chart-line"></i> Minhas Finanças
+                </button>
+                <button class="nav-btn" onclick="switchTab('calculadora')">
+                    <i class="fa-solid fa-calculator"></i> Juros Compostos
+                </button>
+                <button class="nav-btn" onclick="switchTab('loteria')">
+                    <i class="fa-solid fa-clover"></i> Jogo Loteria
+                </button>
+                <button class="nav-btn" onclick="switchTab('ranking')">
+                    <i class="fa-solid fa-ranking-star"></i> Ranking
+                </button>
+            </nav>
+
+            <div class="content-area">
+                <div id="feed" class="tab-content active">
+                    
+                    <!-- CARD DE MOTIVAÇÃO EM DESTAQUE ABSOLUTO -->
+                    <div class="motivation-card">
+                        <h4><i class="fa-solid fa-fire"></i> O Poder da Constância: Simulação FinApp</h4>
+                        <p>Se você investir <strong>R$ 200,00 mensais</strong> a uma taxa conservadora de <strong>0.8% ao mês</strong>, veja o crescimento exponencial do seu dinheiro:</p>
+                        <div class="motivation-grid">
+                            <div class="motivation-item">
+                                <span>Em 1 Ano (12 meses)</span>
+                                <strong>R$ 2.507,63</strong>
+                            </div>
+                            <div class="motivation-item">
+                                <span>Em 5 Anos (60 meses)</span>
+                                <strong>R$ 15.334,14</strong>
+                            </div>
+                            <div class="motivation-item">
+                                <span>Em 10 Anos (120 meses)</span>
+                                <strong>R$ 40.015,16</strong>
+                            </div>
+                        </div>
+                        <p class="motivation-footer-text">Juros compostos premiam a disciplina e o tempo. Comece a construir seu futuro hoje mesmo utilizando nossa calculadora!</p>
+                    </div>
+
+                    <!-- CONTAINER PARA PRODUTOS PUBLICADOS PELO ADMIN -->
+                    <div id="productShowcaseContainer"></div>
+
+                    <div class="daily-tip">
+                        <h4><i class="fa-solid fa-lightbulb"></i> Insight Financeiro do Dia</h4>
+                        <p id="dailyTipText">Buscando o conselho financeiro de hoje...</p>
+                    </div>
+
+                    <div class="payment-banner">
+                        <h3>🚀 Suba no Ranking Agora!</h3>
+                        <p>Apoie nossa comunidade através do link de pagamento abaixo. Após o pagamento, insira o número ou código identificador do comprovante para o Administrador aprovar seus <strong>+50 Pontos</strong>!</p>
+                        <a href="https://mpago.la/2V2jmNU" target="_blank" class="btn-pay">
+                            <i class="fa-solid fa-credit-card"></i> Abrir Link Mercado Pago
+                        </a>
+                        <div class="proof-upload-box">
+                            <input type="text" id="proofCodeInput" placeholder="Insira o código do comprovante aqui">
+                            <button class="btn-proof" onclick="submitProofToAdmin()">Enviar Comprovante</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2><i class="fa-solid fa-pen"></i> Criar Publicação</h2>
+                        <div class="feed-creator">
+                            <textarea id="postInput" rows="3" placeholder="Compartilhe uma dica ou aprendizado de hoje... (Ganhe 1 ponto!)"></textarea>
+                            <button class="btn-submit" style="margin-top: 10px;" onclick="submitPost()">Publicar no Feed</button>
+                        </div>
+                    </div>
+
+                    <div id="feedPostsContainer"></div>
+                </div>
+
+                <div id="financas" class="tab-content">
+                    <div class="finance-summary">
+                        <div class="summary-box entradas"><h3 style="color: var(--success-color);">Entradas</h3><p id="totalEntradas">R$ 0,00</p></div>
+                        <div class="summary-box saidas"><h3 style="color: var(--danger-color);">Saídas</h3><p id="totalSaidas">R$ 0,00</p></div>
+                        <div class="summary-box total"><h3>Saldo Total</h3><p id="saldoTotal">R$ 0,00</p></div>
+                    </div>
+
+                    <div class="card">
+                        <h2><i class="fa-solid fa-plus-minus"></i> Novo Lançamento</h2>
+                        <div class="form-group"><label>Descrição</label><input type="text" id="finDesc" placeholder="Ex: Salário, Mercado..."></div>
+                        <div class="form-group"><label>Valor (R$)</label><input type="number" id="finValue" step="0.01" placeholder="0,00"></div>
+                        <div class="form-group">
+                            <label>Tipo</label>
+                            <select id="finType"><option value="entrada">Entrada (+)</option><option value="saida">Saída (-)</option></select>
+                        </div>
+                        <button class="btn-submit" onclick="addTransaction()">Adicionar Transação</button>
+                    </div>
+
+                    <div class="card">
+                        <h2><i class="fa-solid fa-history"></i> Histórico de Movimentações</h2>
+                        <div class="transaction-list" id="transactionListContainer"></div>
+                    </div>
+
+                    <div class="card" style="border-top: 4px solid var(--primary-color);">
+                        <h2><i class="fa-solid fa-user-gear"></i> Configurações da Conta</h2>
+                        <div class="form-group"><label>Nova Senha</label><input type="password" id="userNewPassword" placeholder="Digite sua nova senha"></div>
+                        <button class="btn-submit" onclick="changeOwnPassword()">Atualizar Minha Senha</button>
+                    </div>
+                </div>
+
+                <div id="calculadora" class="tab-content">
+                    <div class="card">
+                        <h2><i class="fa-solid fa-percent"></i> Calculadora de Juros Compostos</h2>
+                        <div class="form-group"><label>Capital Inicial (R$)</label><input type="number" id="calcCapital" placeholder="Ex: 1000"></div>
+                        <div class="form-group"><label>Aporte Mensal (R$)</label><input type="number" id="calcAporte" value="0"></div>
+                        <div class="form-group"><label>Taxa de Juros (% ao mês)</label><input type="number" id="calcTaxa" step="0.01"></div>
+                        <div class="form-group"><label>Tempo (Meses)</label><input type="number" id="calcTempo"></div>
+                        <button class="btn-submit" onclick="calculateCompoundInterest()">Calcular Rentabilidade</button>
+
+                        <div class="calc-result" id="calcResultBox" style="display: none;">
+                            <div class="result-row"><span>Total Investido:</span><span id="resInvestido">R$ 0,00</span></div>
+                            <div class="result-row"><span>Total em Juros:</span><span id="resJuros">R$ 0,00</span></div>
+                            <div class="result-row highlight">
+                                <div style="display: flex; justify-content: space-between; width: 100%;"><span>Saldo Total Bruto:</span><span id="resMontante">R$ 0,00</span></div>
+                                <span id="resMontanteExtenso" class="text-suffix"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="loteria" class="tab-content">
+                    <div class="card">
+                        <h2><i class="fa-solid fa-clover" style="color: #209869;"></i> Acompanhamento da Mega Sena</h2>
+                        <div class="lotto-inputs-grid">
+                            <input type="number" class="lotto-input" id="num1" min="1" max="60"><input type="number" class="lotto-input" id="num2" min="1" max="60"><input type="number" class="lotto-input" id="num3" min="1" max="60"><input type="number" class="lotto-input" id="num4" min="1" max="60"><input type="number" class="lotto-input" id="num5" min="1" max="60"><input type="number" class="lotto-input" id="num6" min="1" max="60">
+                        </div>
+                        <button class="btn-submit" style="background-color: #209869;" onclick="saveUserTicket()">Salvar Meu Bilhete</button>
+
+                        <!-- PAINEL EXCLUSIVO DO ADMINISTRADOR -->
+                        <div id="adminPanel" class="admin-panel" style="display: none;">
+                            <h4 style="color: var(--admin-color); margin-bottom: 12px;"><i class="fa-solid fa-lock"></i> Painel Exclusivo do Administrador</h4>
+                            
+                            <!-- EXCLUSIVO: GERADOR DE LINKS DE AFILIADOS / PRODUTOS COM IMAGEM -->
+                            <div style="background-color: #fff; padding: 15px; border-radius: 6px; margin-bottom: 15px; border: 2px solid #ffb74d;">
+                                <h5 style="color: #e65100; margin-bottom: 10px;"><i class="fa-solid fa-cart-plus"></i> Gerador de Links de Produtos (Afiliados)</h5>
+                                <div class="form-group">
+                                    <label>Nome do Produto / Item</label>
+                                    <input type="text" id="prodTitleInput" placeholder="Ex: Livro Pai Rico Pai Pobre, Jaqueta, etc.">
+                                </div>
+                                <div class="form-group">
+                                    <label>URL da Imagem do Produto</label>
+                                    <input type="text" id="prodImgInput" placeholder="Ex: https://linkdafoto.com/imagem.jpg">
+                                </div>
+                                <div class="form-group">
+                                    <label>Link de Compra Destino</label>
+                                    <input type="text" id="prodUrlInput" placeholder="Ex: https://site-de-compras.com/afiliado">
+                                </div>
+                                <div class="form-group">
+                                    <label>Categoria do Produto</label>
+                                    <select id="prodCategorySelect">
+                                        <option value="Livros & Literatura">Livros & Literatura</option>
+                                        <option value="Moda & Vestuário">Moda & Vestuário</option>
+                                        <option value="Decoração & Casa">Decoração & Casa</option>
+                                        <option value="Tecnologia & Gadgets">Tecnologia & Gadgets</option>
+                                        <option value="Automotivo">Automotivo</option>
+                                    </select>
+                                </div>
+                                <button class="btn-submit" style="background-color: #e65100;" onclick="executeAdminPublishProduct()">Publicar Item no Feed</button>
+                            </div>
+
+                            <div style="background-color: #fff; padding: 12px; border-radius: 6px; margin-bottom: 15px; border: 1px solid #ffb74d;">
+                                <h5><i class="fa-solid fa-file-invoice-dollar"></i> Comprovantes Pendentes</h5>
+                                <div id="adminProofListContainer"></div>
+                            </div>
+
+                            <div style="background-color: #fff; padding: 12px; border-radius: 6px; margin-bottom: 15px; border: 1px solid #ffb74d;">
+                                <h5><i class="fa-solid fa-key"></i> Gerenciamento de Credenciais</h5>
+                                <div class="form-group"><label>Selecione a Conta</label><select id="adminTargetUserSelect"></select></div>
+                                <div class="form-group"><label>Nova Senha Forçada</label><input type="text" id="adminForcePasswordInput"></div>
+                                <button class="btn-submit" style="background-color: var(--admin-color);" onclick="executeAdminPasswordOverride()">Substituir Senha</button>
+                            </div>
+                            
+                            <div class="lotto-inputs-grid">
+                                <input type="number" class="lotto-input" id="adminNum1"><input type="number" class="lotto-input" id="adminNum2"><input type="number" class="lotto-input" id="adminNum3"><input type="number" class="lotto-input" id="adminNum4"><input type="number" class="lotto-input" id="adminNum5"><input type="number" class="lotto-input" id="adminNum6">
+                            </div>
+                            <button class="btn-submit" style="background-color: var(--admin-color);" onclick="executeAdminManualDraw()">Publicar Sorteio Manual</button>
+                        </div>
+
+                        <div id="lottoResultsPanel" class="lotto-results-box" style="display: none;">
+                            <div class="balls-container" id="ballsContainer"></div>
+                            <p id="lottoFeedbackText"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="ranking" class="tab-content">
+                    <div class="card">
+                        <h2><i class="fa-solid fa-trophy" style="color: #ffd700;"></i> Ranking de Engajamento</h2>
+                        <div class="ranking-list" id="rankingListContainer"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let appData = {
+            usersDatabase: [
+                { name: "Membro Demonstrativo", email: "user@teste.com", password: "123", points: 0, ticket: [], role: "user" },
+                { name: "Administrador Geral", email: "admin@teste.com", password: "admin", points: 0, ticket: [], role: "admin" }
+            ],
+            currentUser: null, isAdminMode: false,
+            rankingFake: [{ name: "Lucas Silva", points: 120 }, { name: "Mariana Costa", points: 85 }, { name: "Pedro Henrique", points: 52 }],
+            posts: [{ id: 1, author: "Mariana Costa", content: "Organizei minhas contas hoje usando a aba de Finanças!", date: "04/06/2026, 10:15", likes: 0, likedBy: [] }],
+            transactions: [], lastDrawnNumbers: [], pendingProofs: [],
+            publishedProducts: [] 
+        };
+
+        const dailyMessages = ["Pague-se primeiro: Separe pelo menos 10% para investimentos.", "Evite compras por impulso: Espere 24 horas antes de comprar."];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            if(localStorage.getItem('finapp_auth_complete_data')) {
+                appData = JSON.parse(localStorage.getItem('finapp_auth_complete_data'));
+            }
+            appData.isAdminMode = false;
+            if(appData.currentUser) showAppInterface(); else showAuthInterface();
+        });
+
+        // Correção histórica de compatibilidade para posts sem id ou propriedades de curtidas
+        function checkPostsProperties() {
+            if (appData.posts) {
+                appData.posts.forEach((p, idx) => {
+                    if (!p.id) p.id = Date.now() + idx;
+                    if (p.likes === undefined) p.likes = 0;
+                    if (!p.likedBy) p.likedBy = [];
+                });
+            }
+        }
+
+        function save() { localStorage.setItem('finapp_auth_complete_data', JSON.stringify(appData)); }
+
+        function toggleAuthForms(toRegister) {
+            document.getElementById("loginCard").style.display = toRegister ? "none" : "block";
+            document.getElementById("registerCard").style.display = toRegister ? "block" : "none";
+        }
+
+        function handleLogin() {
+            const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+            const pass = document.getElementById("loginPassword").value;
+            const foundUser = appData.usersDatabase.find(u => u.email === email && u.password === pass);
+            if(foundUser) { appData.currentUser = foundUser; save(); showAppInterface(); } else alert("Incorreto!");
+        }
+
+        function handleRegister() {
+            const name = document.getElementById("regName").value.trim();
+            const email = document.getElementById("regEmail").value.trim().toLowerCase();
+            const pass = document.getElementById("regPassword").value;
+            if(!name || !email || !pass) return;
+            if(appData.usersDatabase.some(u => u.email === email)) return;
+            const newUser = { name, email, password: pass, points: 0, ticket: [], role: "user" };
+            appData.usersDatabase.push(newUser); appData.currentUser = newUser; save(); showAppInterface();
+        }
+
+        function handleLogout() { appData.currentUser = null; appData.isAdminMode = false; save(); showAuthInterface(); }
+        
+        function showAuthInterface() {
+            document.getElementById("authScreen").style.display = "flex";
+            document.getElementById("appWrapper").style.display = "none";
+        }
+
+        function showAppInterface() {
+            document.getElementById("authScreen").style.display = "none";
+            document.getElementById("appWrapper").style.display = "flex";
+            document.getElementById("adminBtn").style.display = appData.currentUser.role === "admin" ? "block" : "none";
+            checkPostsProperties();
+            loadDailyMessage(); updateInterface(); loadSavedTicketForm();
+        }
+
+        function changeOwnPassword() {
+            const newPass = document.getElementById("userNewPassword").value;
+            if(!newPass || newPass.trim().length < 3) return alert("Mínimo 3 caracteres!");
+            appData.currentUser.password = newPass; syncCurrentUserState(); save(); alert("Senha redefinida!");
+        }
+
+        function populateAdminUserSelect() {
+            const select = document.getElementById("adminTargetUserSelect");
+            if(!select) return; select.innerHTML = "";
+            appData.usersDatabase.forEach(u => select.innerHTML += `<option value="${u.email}">${u.name}</option>`);
+        }
+
+        function executeAdminPasswordOverride() {
+            const targetEmail = document.getElementById("adminTargetUserSelect").value;
+            const forcedPassword = document.getElementById("adminForcePasswordInput").value.trim();
+            if(!forcedPassword) return alert("Digite a nova senha!");
+            const targetUser = appData.usersDatabase.find(u => u.email === targetEmail);
+            if(targetUser) {
+                targetUser.password = forcedPassword;
+                if(appData.currentUser.email === targetUser.email) appData.currentUser.password = forcedPassword;
+                save(); alert("Senha forçada com sucesso!");
+            }
+        }
+
+        function executeAdminPublishProduct() {
+            const title = document.getElementById("prodTitleInput").value.trim();
+            const img = document.getElementById("prodImgInput").value.trim();
+            const url = document.getElementById("prodUrlInput").value.trim();
+            const category = document.getElementById("prodCategorySelect").value;
+
+            if(!title || !img || !url) {
+                alert("Preencha todos os campos do produto!");
+                return;
+            }
+
+            if(!appData.publishedProducts) appData.publishedProducts = [];
+            
+            appData.publishedProducts.unshift({
+                id: Date.now(),
+                title: title,
+                img: img,
+                url: url,
+                category: category
+            });
+
+            document.getElementById("prodTitleInput").value = "";
+            document.getElementById("prodImgInput").value = "";
+            document.getElementById("prodUrlInput").value = "";
+
+            save();
+            renderProductShowcase();
+            alert("Item publicado com sucesso!");
+        }
+
+        function renderProductShowcase() {
+            const container = document.getElementById("productShowcaseContainer");
+            if(!container) return;
+            container.innerHTML = "";
+
+            if(appData.publishedProducts && appData.publishedProducts.length > 0) {
+                appData.publishedProducts.forEach(prod => {
+                    let icon = "fa-tags";
+                    if(prod.category === "Livros & Literature") icon = "fa-book";
+                    
+                    container.innerHTML += `
+                        <div class="product-card">
+                            <div class="product-badge"><i class="fa-solid ${icon}"></i> ${prod.category}</div>
+                            <div class="product-image-container">
+                                <img src="${prod.img}" alt="${prod.title}" onerror="this.src='https://placehold.co/600x400?text=Item+Parceiro'">
+                            </div>
+                            <div class="product-body">
+                                <div class="product-title">${prod.title}</div>
+                                <a href="${prod.url}" target="_blank" class="btn-shop-link">
+                                    <i class="fa-solid fa-basket-shopping"></i> Comprar Agora (Ir para o Site)
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        function toggleAdminMode() {
+            appData.isAdminMode = !appData.isAdminMode;
+            document.getElementById("adminPanel").style.display = appData.isAdminMode ? "block" : "none";
+            document.getElementById("adminBtn").className = appData.isAdminMode ? "admin-toggle active" : "admin-toggle";
+            if(appData.isAdminMode) populateAdminUserSelect();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        function loadDailyMessage() { document.getElementById("dailyTipText").innerText = dailyMessages[0]; }
+        
+        function syncCurrentUserState() {
+            let idx = appData.usersDatabase.findIndex(u => u.email === appData.currentUser.email);
+            if(idx !== -1) appData.usersDatabase[idx] = appData.currentUser;
+        }
+
+        function updateInterface() {
+            document.getElementById("myPointsDisplay").innerText = appData.currentUser.points;
+            renderFeed(); renderFinance(); renderRanking(); renderLottoResultSection(); renderProductShowcase();
+        }
+
+        function submitPost() {
+            const input = document.getElementById("postInput"); if(!input.value.trim()) return;
+            
+            // Gerando data e horário reais legíveis
+            const now = new Date();
+            const formattedDate = now.toLocaleDateString('pt-BR') + ", " + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+            appData.posts.unshift({ 
+                id: Date.now(),
+                author: appData.currentUser.name, 
+                content: input.value, 
+                date: formattedDate,
+                likes: 0,
+                likedBy: []
+            });
+            
+            appData.currentUser.points += 1; input.value = ""; syncCurrentUserState(); save(); updateInterface();
+        }
+
+        function handleLikePost(postId) {
+            const post = appData.posts.find(p => p.id === postId);
+            if(!post) return;
+
+            // Se o usuário atual já curtiu esse post, impede nova pontuação
+            if(post.likedBy && post.likedBy.includes(appData.currentUser.email)) {
+                alert("Você já curtiu esta publicação!");
+                return;
+            }
+
+            if(!post.likedBy) post.likedBy = [];
+            post.likedBy.push(appData.currentUser.email);
+            post.likes = (post.likes || 0) + 1;
+
+            // Recompensa de 1 ponto por curtir
+            appData.currentUser.points += 1;
+            
+            syncCurrentUserState(); save(); updateInterface();
+        }
+
+        function renderFeed() {
+            const container = document.getElementById("feedPostsContainer"); container.innerHTML = "";
+            appData.posts.forEach(p => {
+                const alreadyLiked = p.likedBy && p.likedBy.includes(appData.currentUser.email);
+                const likeClass = alreadyLiked ? "btn-like liked" : "btn-like";
+                
+                container.innerHTML += `
+                    <div class="post">
+                        <div class="post-header">
+                            <div class="post-avatar">${p.author[0]}</div>
+                            <div class="post-info">
+                                <h4>${p.author}</h4>
+                                <span><i class="fa-regular fa-clock"></i> ${p.date}</span>
+                            </div>
+                        </div>
+                        <div class="post-content">${p.content}</div>
+                        <div class="post-actions">
+                            <button class="${likeClass}" onclick="handleLikePost(${p.id})">
+                                <i class="fa-${alreadyLiked ? 'solid' : 'regular'} fa-thumbs-up"></i> 
+                                Curtir (${p.likes || 0})
+                            </button>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function submitProofToAdmin() {
+            const code = document.getElementById("proofCodeInput").value.trim(); if(!code) return;
+            appData.pendingProofs.push({ id: Date.now(), userEmail: appData.currentUser.email, userName: appData.currentUser.name, proofCode: code });
+            document.getElementById("proofCodeInput").value = ""; save(); alert("Enviado para análise do Admin!");
+        }
+
+        function addTransaction() {
+            const desc = document.getElementById("finDesc").value.trim();
+            const val = parseFloat(document.getElementById("finValue").value);
+            const type = document.getElementById("finType").value;
+            if(!desc || isNaN(val)) return;
+            appData.transactions.unshift({ desc, value: val, type, userEmail: appData.currentUser.email });
+            save(); renderFinance();
+        }
+
+        function renderFinance() {
+            let ent = 0, sai = 0; const container = document.getElementById("transactionListContainer"); container.innerHTML = "";
+            appData.transactions.filter(t => t.userEmail === appData.currentUser.email).forEach(t => {
+                if(t.type === 'entrada') ent += t.value; else sai += t.value;
+                container.innerHTML += `<div class="transaction-item ${t.type}"><span>${t.desc}</span><span>R$ ${t.value.toFixed(2)}</span></div>`;
+            });
+            document.getElementById("totalEntradas").innerText = `R$ ${ent.toFixed(2)}`;
+            document.getElementById("totalSaidas").innerText = `R$ ${sai.toFixed(2)}`;
+            document.getElementById("saldoTotal").innerText = `R$ ${(ent - sai).toFixed(2)}`;
+        }
+
+        function calculateCompoundInterest() {
+            const cap = parseFloat(document.getElementById("calcCapital").value);
+            const apo = parseFloat(document.getElementById("calcAporte").value) || 0;
+            const tax = parseFloat(document.getElementById("calcTaxa").value) / 100;
+            const tem = parseInt(document.getElementById("calcTempo").value);
+            if(isNaN(cap) || isNaN(tax)) return;
+            let totInv = cap + (apo * tem); let mon = cap * Math.pow(1 + tax, tem);
+            for(let i=1; i<=tem; i++) mon += apo * Math.pow(1 + tax, tem - i);
+            document.getElementById("resInvestido").innerText = `R$ ${totInv.toFixed(2)}`;
+            document.getElementById("resJuros").innerText = `R$ ${(mon - totInv).toFixed(2)}`;
+            document.getElementById("resMontante").innerText = `R$ ${mon.toFixed(2)}`;
+            document.getElementById("resMontanteExtenso").innerText = mon > 1000 ? "— Escopo computado em milhares de reais" : "";
+            document.getElementById("calcResultBox").style.display = "block";
+        }
+
+        function saveUserTicket() {
+            let t = []; for(let i=1;i<=6;i++) t.push(parseInt(document.getElementById("num"+i).value));
+            appData.currentUser.ticket = t; syncCurrentUserState(); save(); alert("Bilhete Salvo!");
+        }
+        function loadSavedTicketForm() {
+            if(appData.currentUser.ticket) {
+                for(let i=1;i<=6;i++) document.getElementById("num"+i).value = appData.currentUser.ticket[i-1] || "";
+            }
+        }
+
+        function executeAdminManualDraw() {
+            let draw = []; for(let i=1;i<=6;i++) draw.push(parseInt(document.getElementById("adminNum"+i).value));
+            appData.lastDrawnNumbers = draw;
+            appData.usersDatabase.forEach(u => {
+                let hits = 0; if(u.ticket) u.ticket.forEach(n => { if(draw.includes(n)) hits++; });
+                u.points += (hits * 10);
+            });
+            syncCurrentUserState(); save(); updateInterface(); alert("Sorteio Computado!");
+        }
+
+        function renderLottoResultSection() {
+            const p = document.getElementById("lottoResultsPanel");
+            if(!appData.lastDrawnNumbers || appData.lastDrawnNumbers.length === 0) { p.style.display="none"; return; }
+            document.getElementById("ballsContainer").innerHTML = appData.lastDrawnNumbers.map(n => `<div class="ball">${n}</div>`).join("");
+            document.getElementById("lottoFeedbackText").innerText = "Sorteio processado. Verifique sua alteração de pontos no Ranking.";
+            p.style.display = "block";
+        }
+
+        function renderRanking() {
+            const container = document.getElementById("rankingListContainer"); container.innerHTML = "";
+            let full = [...appData.rankingFake]; appData.usersDatabase.forEach(u => full.push({name: u.name, points: u.points}));
+            full.sort((a,b) => b.points - a.points).forEach((r, i) => {
+                container.innerHTML += `<div class="ranking-item"><span>${i+1}. ${r.name}</span><span>${r.points} PTS</span></div>`;
+            });
+        }
+    </script>
+</body>
+</html>
